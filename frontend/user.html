@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Usuário - TechCloth</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="user-body">
+    <nav class="navbar glass-panel">
+        <div class="nav-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            <span>TechCloth</span>
+        </div>
+        <div class="nav-user">
+            <span id="userName">Usuário</span>
+            <button id="logoutBtn" class="btn-text">Sair</button>
+        </div>
+    </nav>
+
+    <main class="user-container">
+        
+        <!-- Entregas Pendentes -->
+        <section class="entregas-section" id="entregasView">
+            <h2 class="section-title">Suas Entregas a Devolver</h2>
+            <div class="entregas-grid" id="entregasList">
+                <!-- Cards renderizados via JS -->
+                 <p class="empty-state">Buscando entregas pendentes...</p>
+            </div>
+        </section>
+
+        <!-- Interface de Devolução (Sensor) -->
+        <section class="sensor-section hidden" id="sensorView">
+            <div class="card glass-panel text-center">
+                <h2>Processo de Devolução Ativo</h2>
+                <p>Jogue os panos no cesto. O sensor fará a contagem automaticamente.</p>
+                
+                <div class="counter-display">
+                    <span class="count-number" id="currentCount">0</span>
+                    <span class="count-label">Panos<br>Lidos</span>
+                </div>
+
+                <div class="expected-info">
+                    Esperado para esta entrega: <strong id="expectedCount">--</strong> panos
+                </div>
+
+                <button id="btnFinalizarScanner" class="btn-danger pulse">
+                    Finalizar Contagem
+                </button>
+            </div>
+        </section>
+        
+        <!-- Resultado Resumo -->
+        <section class="result-section hidden" id="resultView">
+             <div class="card glass-panel text-center">
+                <h2 id="resultadoTitle">Devolução Finalizada</h2>
+                <p id="resultadoMessage" class="result-message"></p>
+                
+                <div class="result-stats">
+                    <div class="stat-box">
+                        <span class="stat-label">Esperado</span>
+                        <span class="stat-value" id="resEsperado">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Lido</span>
+                        <span class="stat-value" id="resLido">0</span>
+                    </div>
+                </div>
+
+                <button id="btnVoltarInicio" class="btn-primary" style="margin-top:2rem;">Voltar ao Início</button>
+             </div>
+        </section>
+
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

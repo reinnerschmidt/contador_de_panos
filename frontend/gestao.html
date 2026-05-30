@@ -1,0 +1,260 @@
+<!DOCTYPE strict html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Gestão - Sistema de Panos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    
+    <!-- PDF Export Libraries (jsPDF + html2canvas) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+        .export-controls select {
+            padding: 0.5rem;
+            border-radius: 6px;
+            background: var(--bg-dark);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <nav class="navbar glass-panel">
+        <div class="logo">
+            <h1>Painel de <span>Gestão</span></h1>
+        </div>
+        <div class="user-info">
+            <span id="gestaoName">Carregando...</span>
+            <button id="btnLogout" class="btn-danger">Sair</button>
+        </div>
+    </nav>
+
+    <main class="container" id="pdf-content">
+        <!-- Controles de Período e Exportação -->
+        <div class="controls-bar" data-html2canvas-ignore="true">
+            <div class="filter-controls" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <label>Período:</label>
+                <select id="filterPeriodo">
+                    <option value="diario">Diário</option>
+                    <option value="semanal">Semanal</option>
+                    <option value="mensal">Mensal</option>
+                    <option value="personalizado">Personalizado</option>
+                </select>
+
+                <label>Turno:</label>
+                <select id="filterTurno">
+                    <option value="diario">Consolidado</option>
+                    <option value="T1">Turno 1</option>
+                    <option value="T2">Turno 2</option>
+                </select>
+
+                <!-- Container dinâmico baseado no Período -->
+                <div id="dynamicInputsContainer" style="display: flex; gap: 1rem; align-items: center;">
+                    <!-- Diário -->
+                    <span id="containerDiario" style="display:flex; gap: 0.5rem; align-items: center;">
+                        <label>Data:</label>
+                        <input type="date" id="filterDateDiario" style="padding:0.5rem; border-radius:6px;">
+                    </span>
+
+                    <!-- Mensal -->
+                    <span id="containerMensal" style="display:none; gap: 0.5rem; align-items: center;">
+                        <label>Mês:</label>
+                        <select id="filterMonth" style="padding:0.5rem; border-radius:6px; background:var(--bg-dark); color:white; border:1px solid rgba(255,255,255,0.2);">
+                            <!-- Populated via JS -->
+                        </select>
+                    </span>
+
+                    <!-- Personalizado -->
+                    <span id="containerPersonalizado" style="display:none; gap: 1rem; align-items: center;">
+                        <label>Início:</label>
+                        <input type="date" id="filterStartDate" style="padding:0.5rem; border-radius:6px;">
+                        <label>Até:</label>
+                        <input type="date" id="filterEndDate" style="padding:0.5rem; border-radius:6px;">
+                    </span>
+                </div>
+                
+                <button id="btnFilter" class="btn-primary" style="padding: 0.5rem 1rem; width:auto;">Filtrar</button>
+            </div>
+            
+            <div class="export-controls" style="display: flex; gap: 1rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px;">
+                <label>Exportar PDF:</label>
+                <select id="exportType">
+                    <option value="completo">Visão Atual Completa</option>
+                    <option value="diario">Resumo Diário</option>
+                    <option value="semanal">Resumo Semanal</option>
+                    <option value="mensal">Resumo Mensal</option>
+                </select>
+                <button id="btnExportPdf" class="btn-secondary" style="padding: 0.5rem 1rem; width:auto;">Gerar PDF</button>
+                <button id="btnTestEmail" class="btn-primary" style="padding: 0.5rem 1rem; width:auto; background-color: var(--primary);">📥 Visualizar E-mail(Test)</button>
+            </div>
+        </div>
+
+        <section class="card glass-panel full-width">
+            <h2>Métricas Consolidadas</h2>
+            <div class="result-stats" id="dashboardStats">
+                <div class="stat-box">
+                    <span class="stat-label">Total Recebidos</span>
+                    <span class="stat-value" id="dashRecebidos">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Total Devolvidos</span>
+                    <span class="stat-value" id="dashDevolvidos">0</span>
+                </div>
+                <div class="stat-box divergent-bg">
+                    <span class="stat-label" style="color:white;">Divergências</span>
+                    <span class="stat-value" id="dashDivergencias">0</span>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h3>Comparativo Sontara</h3>
+                    <canvas id="sontaraChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Comparativo Socosat</h3>
+                    <canvas id="socosatChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Distribuição de Divergências</h3>
+                    <canvas id="divergenciasPieChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            <section class="card glass-panel">
+                <h2 id="titleTopUsers">Top 5 Gastadores (Mensal)</h2>
+                <div class="table-responsive">
+                    <table class="data-table" id="tabelaTopUsers">
+                        <thead><tr><th>Colaborador</th><th>Panos Retirados</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <section class="card glass-panel">
+                <h2 id="titleTopDivs">Top 5 Divergências (Mensal)</h2>
+                <div class="table-responsive">
+                    <table class="data-table" id="tabelaTopDivergencias">
+                        <thead><tr><th>Colaborador</th><th>Qtd. Fugitiva</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Visão Analítica -->
+        <section class="card glass-panel full-width" style="margin-bottom: 2rem;">
+            <h2>Visão Analítica Comparativa</h2>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <div class="chart-container">
+                    <h3>Comparação Recebidos (Sontara x Socosat)</h3>
+                    <canvas id="consumoTipoChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Recebidos por Tecnologia (Interior x Célula)</h3>
+                    <canvas id="tecRecebidosChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Recebidos por Posição (P4, P3, P2, P1)</h3>
+                    <canvas id="posRecebidosChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Consumo (Recebidos) por Turno</h3>
+                    <canvas id="turnoRecebidosChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Divergências (Total) por Turno</h3>
+                    <canvas id="turnoDivergenciasChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gráficos F220 -->
+        <section class="card glass-panel full-width">
+            <h2>Análise F220 (Consolidado Global)</h2>
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h3>Consolidado Total (Receb. x Devolv.)</h3>
+                    <canvas id="posConsolidadoChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Uso de Sontara</h3>
+                    <canvas id="posSontaraChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Uso de Socosat</h3>
+                    <canvas id="posSocosatChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Divergências (Por Tipo e Total)</h3>
+                    <canvas id="posDivergenciaChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuração de E-mails Automáticos -->
+        <section class="card glass-panel full-width" data-html2canvas-ignore="true">
+            <h2>Configuração de Relatórios por E-mail</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">O sistema enviará e-mails automáticos ao final do Turno 1 (15:00) e Turno 2 (01:00).</p>
+            
+            <form id="formEmailConfig" style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 1.5rem;">
+                <div class="input-group" style="flex: 2;">
+                    <label>E-mail do Gestor/Supervisor</label>
+                    <input type="email" id="newEmailConfig" required placeholder="exemplo@empresa.com">
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>Turno de Recebimento</label>
+                    <select id="newTurnoConfig" required>
+                        <option value="T1">Turno 1</option>
+                        <option value="T2">Turno 2</option>
+                        <option value="Diario">Diário (Consolidado)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: auto;">Adicionar E-mail</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="data-table" id="tabelaEmails">
+                    <thead><tr><th>E-mail Cadastrado</th><th>Recebe Sobre</th><th>Ações</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/app.js?v=5"></script>
+    <script src="js/gestao.js?v=5"></script>
+</body>
+</html>

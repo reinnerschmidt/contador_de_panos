@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Panos</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-glass"></div>
+    
+    <div class="login-container">
+        <div class="login-box glass-panel">
+            <div class="logo-area">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <h1>TechCloth</h1>
+                <p>Sistema de Gestão Inteligente</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-role="user">Usuário</button>
+                <button class="tab-btn" data-role="admin">Administrador</button>
+                <button class="tab-btn" data-role="gestao">Gestão / Analítico</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="cpf">Chapa ou ID</label>
+                    <input type="text" id="cpf" placeholder="Digite sua Chapa..." required autocomplete="off">
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <span>Entrar no Sistema</span>
+                </button>
+                <div id="loginError" class="error-text hidden">Chapa não encontrada ou acesso inválido.</div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
